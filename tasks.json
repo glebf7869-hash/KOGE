@@ -1,0 +1,62 @@
+{
+  "meta": {
+    "source_note": "Учебный банк заданий в формате ОГЭ (задания 1-3 устной части) для GitHub Pages и локального запуска; актуальные формулировки сверяйте с открытым банком ФИПИ.",
+    "exam_code": 9,
+    "updated": "2026-12-23"
+  },
+  "1": [
+    {
+      "id": "fipi-1-01",
+      "title": "Задание 1. Чтение текста вслух",
+      "prep": 90,
+      "answer": 120,
+      "text": "Modern libraries are no longer just quiet rooms filled with paper books. Today, many of them offer free Wi-Fi, digital archives, 3D printers, and spaces for group projects. Students come here to prepare for exams, attend language clubs, or borrow audiobooks. Despite new technologies, reading remains one of the best ways to expand vocabulary and imagination."
+    },
+    {
+      "id": "fipi-1-02",
+      "title": "Задание 1. Чтение текста вслух",
+      "prep": 90,
+      "answer": 120,
+      "text": "Eco-friendly habits are becoming a normal part of everyday life for teenagers. Many schools now install recycling bins, organize tree-planting days, and encourage students to bring reusable water bottles. Small actions, such as turning off lights when leaving a room or walking short distances instead of taking a car, help protect local nature."
+    },
+    {
+      "id": "fipi-1-03",
+      "title": "Задание 1. Чтение текста вслух",
+      "prep": 90,
+      "answer": 120,
+      "text": "Public transport plays an important role in large cities. Buses, trams, and metro lines help millions of people get to work and school on time. In recent years, electric buses and smart route apps have made travelling cleaner and more predictable, especially during rush hours."
+    }
+  ],
+  "2": [
+    {
+      "id": "fipi-2-01",
+      "title": "Задание 2. Условный диалог-расспрос",
+      "prep": 0,
+      "answer": 40,
+      "text": "1. How old are you?\n2. What sports do you enjoy doing in your free time?\n3. How often do you go to the gym or sports ground?\n4. Do you prefer team sports or individual training? Why?\n5. What equipment should a good sports centre have?\n6. Would you recommend this club to your friends?"
+    },
+    {
+      "id": "fipi-2-02",
+      "title": "Задание 2. Условный диалог-расспрос",
+      "prep": 0,
+      "answer": 40,
+      "text": "1. What is your favourite school subject?\n2. When did you start learning English?\n3. What do you usually do during your breaks at school?\n4. Do you prefer studying alone or in a group? Why?\n5. What homework do you find most useful?\n6. Would you like to study abroad in the future?"
+    }
+  ],
+  "3": [
+    {
+      "id": "fipi-3-01",
+      "title": "Задание 3. Тематическое монологическое высказывание",
+      "prep": 90,
+      "answer": 120,
+      "text": "Speak about learning foreign languages. Include:\n- why learning foreign languages is important today;\n- what foreign languages are taught at your school;\n- how you practice English outside the classroom;\n- your attitude to learning foreign languages."
+    },
+    {
+      "id": "fipi-3-02",
+      "title": "Задание 3. Тематическое монологическое высказывание",
+      "prep": 90,
+      "answer": 120,
+      "text": "Speak about reading books. Include:\n- why people read books;\n- what kinds of books you like best;\n- whether you prefer paper books or e-books;\n- your attitude to reading."
+    }
+  ]
+}

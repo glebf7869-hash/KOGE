@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Веб-тренажер ОГЭ. Авторизация участника экзамена</title>
+  <style>
+    :root {
+      --bg: #eef1f5;
+      --panel: #ffffff;
+      --header: #2b3a4a;
+      --header-accent: #1f6feb;
+      --border: #c8d1dc;
+      --text: #1f2933;
+      --muted: #52606d;
+      --primary: #1d5bbf;
+      --primary-hover: #154694;
+      --danger: #b42318;
+      --ok: #166534;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+    .station-bar {
+      background: var(--header);
+      color: #fff;
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid var(--header-accent);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .station-bar .title { font-weight: 700; font-size: 15px; }
+    .station-bar .meta { font-size: 12px; color: #d9e2ec; }
+    .page { max-width: 980px; margin: 24px auto 48px; padding: 0 16px; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 22px 26px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    .panel-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .panel-header h1 { margin: 0; font-size: 19px; font-weight: 700; }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      text-decoration: underline;
+      cursor: pointer;
+      font-size: 13px;
+      padding: 0;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 700; }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid #9fb3c8;
+      border-radius: 3px;
+      padding: 8px 10px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+    }
+    textarea { min-height: 110px; resize: vertical; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; }
+    .btn {
+      border: 1px solid #9fb3c8;
+      background: #f8fafc;
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 3px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn.primary:hover { background: var(--primary-hover); }
+    .btn.rec { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .timer {
+      margin-left: auto;
+      font-family: Consolas, monospace;
+      font-size: 20px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+      border-radius: 3px;
+    }
+    .task-box {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      padding: 14px 16px;
+      border-radius: 3px;
+      margin: 14px 0;
+      white-space: pre-line;
+    }
+    .feedback {
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      background: #fcfcfd;
+      padding: 14px;
+      border-radius: 3px;
+      white-space: pre-wrap;
+    }
+    .status { font-size: 12px; color: var(--muted); }
+    .ok { color: var(--ok); font-weight: 700; }
+    .hidden { display: none; }
+    audio { width: 100%; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="station-bar">
+    <div>
+      <div class="title">Веб-тренажер ОГЭ · Станция проведения</div>
+      <div class="meta">Код экзамена: 9 — Английский язык (устная часть)</div>
+    </div>
+    <div class="meta" id="barParticipant">Участник не авторизован</div>
+  </div>
+
+  <div class="page">
+    <div class="panel">
+      <div class="panel-header">
+        <h1 id="screenTitle">Авторизация участника экзамена</h1>
+        <button class="link-btn" id="resetBtn" type="button">Вернуться к выбору экзамена</button>
+      </div>
+
+      <div id="screen-login">
+        <div class="form-grid">
+          <div><label for="lastName">Фамилия</label><input id="lastName" placeholder="Иванов" /></div>
+          <div><label for="firstName">Имя</label><input id="firstName" placeholder="Иван" /></div>
+          <div><label for="middleName">Отчество</label><input id="middleName" placeholder="Иванович" /></div>
+          <div><label for="code">Код регистрации</label><input id="code" placeholder="09-001" /></div>
+        </div>
+        <div class="form-grid" style="margin-top: 12px;">
+          <div>
+            <label for="tasksUrl">JSON-источник заданий (по умолчанию ./tasks.json)</label>
+            <input id="tasksUrl" value="./tasks.json" />
+          </div>
+          <div>
+            <label for="importJson">Или загрузить локальный JSON</label>
+            <input id="importJson" type="file" accept=".json,application/json" />
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="nextConfirmBtn" type="button">Далее</button>
+          <button class="btn" id="syncBankBtn" type="button">Обновить банк</button>
+          <button class="btn" id="micBtn" type="button">Проверка микрофона</button>
+          <span class="status" id="loginMsg"></span>
+        </div>
+      </div>
+
+      <div id="screen-confirm" class="hidden">
+        <div class="task-box" id="confirmBox"></div>
+        <div class="actions">
+          <button class="btn" id="backEditBtn" type="button">Назад</button>
+          <button class="btn primary" id="startBtn" type="button">Начать экзамен</button>
+        </div>
+      </div>
+
+      <div id="screen-exam" class="hidden">
+        <div class="form-grid">
+          <div>
+            <label for="provider">Бесплатный API</label>
+            <select id="provider">
+              <option value="pollinations">Pollinations AI (без ключа)</option>
+              <option value="openrouter">OpenRouter (бесплатный ключ)</option>
+              <option value="groq">Groq (бесплатный ключ)</option>
+            </select>
+          </div>
+          <div><label for="model">Модель</label><input id="model" value="openai" /></div>
+          <div><label for="apiKey">API-ключ</label><input id="apiKey" type="password" placeholder="Для OpenRouter / Groq" /></div>
+        </div>
+
+        <div class="actions">
+          <button class="btn primary task-tab" data-task="1" type="button">Задание 1</button>
+          <button class="btn task-tab" data-task="2" type="button">Задание 2</button>
+          <button class="btn task-tab" data-task="3" type="button">Задание 3</button>
+          <button class="btn" id="variantBtn" type="button">Сменить вариант</button>
+          <div class="timer" id="timer">01:30</div>
+        </div>
+
+        <div class="task-box" id="taskBox"></div>
+
+        <div class="actions">
+          <button class="btn" id="prepBtn" type="button">Подготовка</button>
+          <button class="btn primary" id="recBtn" type="button">Запись ответа</button>
+          <button class="btn" id="stopBtn" type="button" disabled>Стоп</button>
+          <span class="status" id="recMsg"></span>
+        </div>
+
+        <audio id="audioPlayer" controls class="hidden"></audio>
+
+        <div style="margin-top: 12px;">
+          <label for="transcript">Ответ (ASR + ручная правка)</label>
+          <textarea id="transcript" placeholder="Говорите в микрофон или вставьте ответ..."></textarea>
+        </div>
+
+        <div class="actions">
+          <button class="btn primary" id="checkBtn" type="button">Проверить через API</button>
+          <span class="status" id="aiMsg"></span>
+        </div>
+
+        <div class="feedback" id="feedback">Здесь появится проверка по критериям устной части ОГЭ.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let BANK = {
+      "1": [{ id: "fallback-1", title: "Задание 1. Чтение текста вслух", prep: 90, answer: 120, text: "Modern libraries offer free Wi-Fi and digital archives." }],
+      "2": [{ id: "fallback-2", title: "Задание 2. Условный диалог-расспрос", prep: 0, answer: 40, text: "1. How old are you?\n2. What sports do you enjoy?" }],
+      "3": [{ id: "fallback-3", title: "Задание 3. Тематический монолог", prep: 90, answer: 120, text: "Speak about learning foreign languages." }]
+    };
+
+    const API = {
+      pollinations: { url: "https://text.pollinations.ai/openai", model: "openai", key: false },
+      openrouter: { url: "https://openrouter.ai/api/v1/chat/completions", model: "meta-llama/llama-3.3-70b-instruct:free", key: true },
+      groq: { url: "https://api.groq.com/openai/v1/chat/completions", model: "llama-3.3-70b-versatile", key: true }
+    };
+
+    let taskNum = "1", variantIdx = 0, timerId = null, sec = 90;
+    let recorder = null, chunks = [], speech = null;
+    let participant = { fio: "", code: "" };
+
+    const showScreen = (name, title) => {
+      ["login", "confirm", "exam"].forEach(s => document.getElementById("screen-" + s).classList.toggle("hidden", s !== name));
+      document.getElementById("screenTitle").textContent = title;
+    };
+    const fmt = n => `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;
+    const stopTimer = () => { if (timerId) { clearInterval(timerId); timerId = null; } };
+    const startTimer = (seconds, msg) => {
+      stopTimer(); sec = seconds;
+      document.getElementById("timer").textContent = fmt(sec);
+      document.getElementById("recMsg").textContent = msg;
+      timerId = setInterval(() => {
+        sec -= 1;
+        document.getElementById("timer").textContent = fmt(Math.max(0, sec));
+        if (sec <= 0) { stopTimer(); document.getElementById("recMsg").textContent = "Время вышло"; }
+      }, 1000);
+    };
+    const currentItem = () => {
+      const arr = BANK[taskNum] || [];
+      return arr[variantIdx % arr.length] || { title: "", prep: 90, answer: 120, text: "" };
+    };
+    const renderTask = () => {
+      const item = currentItem();
+      document.getElementById("taskBox").textContent = `${item.title} [${item.id || "local"}]\n\n${item.text}`;
+      document.getElementById("prepBtn").disabled = item.prep === 0;
+      stopTimer();
+      document.getElementById("timer").textContent = fmt(item.prep || item.answer);
+    };
+
+    async function loadBankFromUrl() {
+      const url = (document.getElementById("tasksUrl").value || "./tasks.json").trim();
+      const msg = document.getElementById("loginMsg");
+      msg.textContent = "Загрузка банка...";
+      try {
+        const r = await fetch(url, { cache: "no-store" });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const data = await r.json();
+        BANK = { ...BANK, ...data };
+        localStorage.setItem("oge_bank_cache", JSON.stringify(BANK));
+        msg.innerHTML = '<span class="ok">Банк заданий загружен</span>';
+      } catch (e) {
+        const cached = localStorage.getItem("oge_bank_cache");
+        if (cached) { try { BANK = { ...BANK, ...JSON.parse(cached) }; } catch (_) {} }
+        msg.textContent = "Автозагрузка не сработала (используется кэш/фолбэк): " + e.message;
+      }
+    }
+
+    document.getElementById("syncBankBtn").addEventListener("click", loadBankFromUrl);
+    document.getElementById("importJson").addEventListener("change", async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        BANK = { ...BANK, ...data };
+        localStorage.setItem("oge_bank_cache", JSON.stringify(BANK));
+        document.getElementById("loginMsg").innerHTML = '<span class="ok">Локальный JSON загружен</span>';
+      } catch (err) {
+        document.getElementById("loginMsg").textContent = "Ошибка JSON: " + err.message;
+      }
+    });
+    document.getElementById("micBtn").addEventListener("click", async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach(t => t.stop());
+        document.getElementById("loginMsg").innerHTML = '<span class="ok">Микрофон работает</span>';
+      } catch (e) {
+        document.getElementById("loginMsg").textContent = "Ошибка микрофона: " + e.message;
+      }
+    });
+    document.getElementById("nextConfirmBtn").addEventListener("click", async () => {
+      await loadBankFromUrl();
+      participant.fio = [
+        document.getElementById("lastName").value.trim(),
+        document.getElementById("firstName").value.trim(),
+        document.getElementById("middleName").value.trim()
+      ].filter(Boolean).join(" ") || "Участник";
+      participant.code = document.getElementById("code").value.trim() || "—";
+      document.getElementById("confirmBox").textContent = `ФИО: ${participant.fio}\nКод регистрации: ${participant.code}\nЭкзамен: Английский язык (устная часть, код 9)`;
+      showScreen("confirm", "Подтверждение данных участника");
+    });
+    document.getElementById("backEditBtn").addEventListener("click", () => showScreen("login", "Авторизация участника экзамена"));
+    document.getElementById("resetBtn").addEventListener("click", () => { stopTimer(); showScreen("login", "Авторизация участника экзамена"); });
+    document.getElementById("startBtn").addEventListener("click", () => {
+      document.getElementById("barParticipant").textContent = `${participant.fio} · ${participant.code}`;
+      showScreen("exam", "Устная часть ОГЭ (задания 1–3)");
+      renderTask();
+    });
+    document.querySelectorAll(".task-tab").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll(".task-tab").forEach(x => x.classList.remove("primary"));
+      b.classList.add("primary");
+      taskNum = b.dataset.task; variantIdx = 0; renderTask();
+    }));
+    document.getElementById("variantBtn").addEventListener("click", () => { variantIdx += 1; renderTask(); });
+    document.getElementById("provider").addEventListener("change", e => { document.getElementById("model").value = API[e.target.value].model; });
+    document.getElementById("prepBtn").addEventListener("click", () => startTimer(currentItem().prep, "Подготовка..."));
+    document.getElementById("recBtn").addEventListener("click", async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        chunks = []; recorder = new MediaRecorder(stream);
+        recorder.ondataavailable = e => chunks.push(e.data);
+        recorder.onstop = () => {
+          const player = document.getElementById("audioPlayer");
+          player.src = URL.createObjectURL(new Blob(chunks, { type: "audio/webm" }));
+          player.classList.remove("hidden");
+          stream.getTracks().forEach(t => t.stop());
+        };
+        recorder.start();
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SR) {
+          speech = new SR(); speech.lang = "en-GB"; speech.interimResults = true; speech.continuous = true;
+          const ta = document.getElementById("transcript");
+          let base = ta.value ? ta.value + " " : "";
+          speech.onresult = ev => {
+            let interim = "";
+            for (let i = ev.resultIndex; i < ev.results.length; i++) {
+              const txt = ev.results[i][0].transcript;
+              if (ev.results[i].isFinal) base += txt + " "; else interim += txt;
+            }
+            ta.value = (base + interim).trim();
+          };
+          speech.start();
+        }
+        document.getElementById("recBtn").disabled = true; document.getElementById("recBtn").classList.add("rec");
+        document.getElementById("stopBtn").disabled = false;
+        startTimer(currentItem().answer, "Идёт запись...");
+      } catch (e) { document.getElementById("recMsg").textContent = "Ошибка: " + e.message; }
+    });
+    document.getElementById("stopBtn").addEventListener("click", () => {
+      stopTimer();
+      if (recorder && recorder.state !== "inactive") recorder.stop();
+      if (speech) { try { speech.stop(); } catch (_) {} }
+      document.getElementById("recBtn").disabled = false; document.getElementById("recBtn").classList.remove("rec");
+      document.getElementById("stopBtn").disabled = true; document.getElementById("recMsg").textContent = "Запись остановлена";
+    });
+    document.getElementById("checkBtn").addEventListener("click", async () => {
+      const answer = document.getElementById("transcript").value.trim();
+      const fb = document.getElementById("feedback");
+      if (!answer) { fb.textContent = "Введите или запишите ответ."; return; }
+      const cfg = API[document.getElementById("provider").value];
+      const key = document.getElementById("apiKey").value.trim();
+      const model = document.getElementById("model").value.trim() || cfg.model;
+      if (cfg.key && !key) { fb.textContent = "Нужен API-ключ для выбранного провайдера."; return; }
+      const headers = { "Content-Type": "application/json" };
+      if (key) headers.Authorization = "Bearer " + key;
+      document.getElementById("checkBtn").disabled = true; document.getElementById("aiMsg").textContent = "Проверка...";
+      try {
+        const res = await fetch(cfg.url, {
+          method: "POST", headers,
+          body: JSON.stringify({
+            model,
+            messages: [
+              { role: "system", content: "You are an OGE English speaking examiner. Reply in Russian: score estimate, content/grammar/vocabulary feedback (noting ASR noise), improved sample." },
+              { role: "user", content: `Задание ${taskNum}:\n${currentItem().text}\n\nОтвет:\n${answer}` }
+            ],
+            temperature: 0.4
+          })
+        });
+        const data = await res.json();
+        fb.textContent = data?.choices?.[0]?.message?.content || JSON.stringify(data, null, 2);
+        document.getElementById("aiMsg").textContent = "Готово";
+      } catch (e) { fb.textContent = "Ошибка API: " + e.message; document.getElementById("aiMsg").textContent = "Ошибка"; }
+      finally { document.getElementById("checkBtn").disabled = false; }
+    });
+
+    loadBankFromUrl();
+  </script>
+</body>
+</html>
